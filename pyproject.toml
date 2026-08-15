@@ -1,0 +1,24 @@
+[project]
+name = "imucal"
+version = "0.1.0"
+description = "Repository of code and data for an IMU calibration tutorial produced by the Applied Musculoskeletal Biomechanics Lab at UBC."
+authors = [
+    { name = "liam-foulger", email = "65193496+liam-foulger@users.noreply.github.com" },
+    { name = "jesse-charlton", email = "57236497+jchar32@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "ipykernel>=7.3.0",
+    "jupyter>=1.1.1",
+    "matplotlib>=3.4.0",
+    "numpy>=1.20.0",
+    "pandas>=1.3.0",
+    "scipy>=1.7.0",
+]
+
+[project.scripts]
+imucal = "imucal:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
