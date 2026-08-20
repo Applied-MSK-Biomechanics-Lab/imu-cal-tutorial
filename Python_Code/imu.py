@@ -33,7 +33,7 @@ class IMU:
         S_acc, T_acc, b_acc: Accelerometer correction matrices (SVD method)
         M_acc, c_acc: Accelerometer correction matrices (LS method)
         S_gyr, T_gyr, b_gyr: Gyroscope correction matrices
-        A_mag, b_mag: Magnetometer correction matrices
+        M_mag, b_mag: Magnetometer correction matrices
     """
     
     def __init__(self, data, fs=0, time=None):
@@ -91,7 +91,7 @@ class IMU:
         self.T_gyr = None
         self.b_gyr = None
         
-        self.A_mag = None
+        self.M_mag = None
         self.b_mag = None
     
     def get_data_table(self):

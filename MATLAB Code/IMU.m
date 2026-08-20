@@ -36,7 +36,7 @@ classdef IMU < matlab.mixin.Copyable
         T_gyr {mustBe3x3OrEmpty(T_gyr)} = [] % 3x3 misalignment matrix for angular velocity correction
         b_gyr {mustBe1x3OrEmpty(b_gyr)} = [] % 1x3 bias vector for angular velocity correction
 
-        A_mag {mustBe3x3OrEmpty(A_mag)} = [] % 3x3 correction matrix for magnetometer
+        M_mag {mustBe3x3OrEmpty(M_mag)} = [] % 3x3 correction matrix for magnetometer
         b_mag {mustBe1x3OrEmpty(b_mag)} = [] % 1x3 bias vector for magnetometer correction
     end
 

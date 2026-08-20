@@ -2,7 +2,7 @@
 File: magnetometer.py
 Author: Liam Foulger (Python conversion)
 Date Created: 2026-04-01
-Last Updated: 2026-08-13
+Last Updated: 2026-08-20
 
 Magnetometer correction functions.
 """
@@ -16,10 +16,10 @@ def create_mag_correction(mag_rotation):
     Create magnetometer correction matrix and bias vector.
     
     Args:
-        mag_rotation: IMU object with data of IMU rotated in every direction
+        mag_rotation: IMU object with data of IMU rotated in every possible orientation
     
     Returns:
-        A_mag: Correction matrix
+        M_mag: Correction matrix
         b_mag: Bias vector
     """
     mag_raw = np.column_stack([mag_rotation.mx, mag_rotation.my, mag_rotation.mz])
@@ -55,39 +55,39 @@ def create_mag_correction(mag_rotation):
         [0, 0, 0, 0, 0, -4]
     ])
     
-    TMP = np.linalg.inv(C1) @ (S11 - S12 @ np.linalg.inv(S22) @ S12.T)
+    A = np.linalg.inv(C1) @ (S11 - S12 @ np.linalg.inv(S22) @ S12.T)
     
     # Get eigenvectors and eigenvalues
-    eigvals, eigvecs = np.linalg.eig(TMP)
+    eigvals, eigvecs = np.linalg.eig(A)
     eigvecs = np.real(eigvecs)
     eigvals = np.real(eigvals)
     
     # Find the largest positive eigenvalue
     idx = np.argmax(eigvals)
-    u1 = eigvecs[:, idx]
+    uA = eigvecs[:, idx]
     
     # Check sign
-    if np.sum(u1[:3]) < 0:
-        u1 = -u1
+    if np.sum(uA[:3]) < 0:
+        uA = -uA
     
-    u2 = -np.linalg.inv(S22) @ S12.T @ u1
-    u = np.concatenate([u1, u2])
+    uB = -np.linalg.inv(S22) @ S12.T @ uA
+    u = np.concatenate([uA, uB])
     
-    # Ellipsoid fit matrix
+    # Partition in Q, v, and d
     Q = np.array([
         [u[0], u[5], u[4]],
         [u[5], u[1], u[3]],
         [u[4], u[3], u[2]]
     ])
     
-    n = np.array([u[6], u[7], u[8]])
+    v = np.array([u[6], u[7], u[8]])
     d = u[9]
     
-    # Calculate correction matrix
-    A_mag = np.real(sqrtm(Q)) / np.sqrt(np.abs(n.T @ np.linalg.inv(Q) @ n - d))
-    b_mag = (np.linalg.inv(Q) @ n) * -1
+    # Calculate correction matrix and bias vector
+    M_mag = np.real(sqrtm(Q)) / np.sqrt(np.abs(v.T @ np.linalg.inv(Q) @ v - d))
+    b_mag = (np.linalg.inv(Q) @ v) * -1
     
-    return A_mag, b_mag
+    return M_mag, b_mag
 
 
 def correct_mag(imu, *args):
@@ -98,7 +98,7 @@ def correct_mag(imu, *args):
         imu: IMU object with data to be corrected
         *args: Correction parameters
                - No args: use values stored in imu object
-               - 2 args: A_mag, b_mag
+               - 2 args: M_mag, b_mag
     
     Returns:
         imu_corrected: IMU object with corrected magnetometer data
@@ -115,18 +115,18 @@ def correct_mag(imu, *args):
     
     if len(args) == 0:
         # Use default values stored in object
-        if imu.A_mag is None or imu.b_mag is None:
+        if imu.M_mag is None or imu.b_mag is None:
             raise ValueError("No magnetometer correction info found!")
-        A_mag = imu.A_mag
+        M_mag = imu.M_mag
         b_mag = imu.b_mag
     elif len(args) == 2:
-        A_mag, b_mag = args
-        imu_corrected.A_mag = A_mag
+        M_mag, b_mag = args
+        imu_corrected.M_mag = M_mag
         imu_corrected.b_mag = b_mag
     else:
         raise ValueError("Incorrect number of arguments")
     
-    mag_corrected = (mag - b_mag) @ A_mag
+    mag_corrected = (mag - b_mag) @ M_mag
     
     imu_corrected.mx = mag_corrected[:, 0]
     imu_corrected.my = mag_corrected[:, 1]

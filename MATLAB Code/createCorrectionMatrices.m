@@ -1,7 +1,7 @@
 % File: createCorrectionMatrices.m
 % Author: Liam Foulger
 % Date Created: 2026-04-01
-% Last Updated: 2026-08-12
+% Last Updated: 2026-08-20
 %
 % [S,T] = createCorrectionMatrices(X,Y,input)
 %
@@ -19,11 +19,6 @@
 function [S,T] = createCorrectionMatrices(X,Y,input)
     
     % Scale matrix
-    % % old - single axis
-    % sx = 2*input/(X(1,1)-X(2,1));
-    % sy = 2*input/(X(3,2)-X(4,2));
-    % sz = 2*input/(X(5,3)-X(6,3));
-    % new - vector norm
     sx = 2*input/sqrt( (X(1,1)-X(2,1))^2 + (X(1,2)-X(2,2))^2 + (X(1,3)-X(2,3))^2); %(X(1,1)-X(2,1));
     sy = 2*input/sqrt( (X(3,1)-X(4,1))^2 + (X(3,2)-X(4,2))^2 + (X(3,3)-X(4,3))^2); %(X(3,2)-X(4,2));
     sz = 2*input/sqrt( (X(5,1)-X(6,1))^2 + (X(5,2)-X(6,2))^2 + (X(5,3)-X(6,3))^2); %(X(5,3)-X(6,3));
@@ -31,10 +26,7 @@ function [S,T] = createCorrectionMatrices(X,Y,input)
     S = diag([sx sy sz]);
     
     % Transform matrix
-    % Z = (X-b)*S; % bias and scale 2G flip data
-    Z = X;
-    
-    H = Y'*Z; %x-corr matrix
+    H = Y'*X; %x-corr matrix
     [U, ~, V] = svd(H); % SVD decomposition
     
     % Enforce proper rotation (det = +1)

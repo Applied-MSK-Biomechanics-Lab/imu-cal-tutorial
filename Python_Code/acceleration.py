@@ -2,7 +2,7 @@
 File: acceleration.py
 Author: Liam Foulger (Python conversion)
 Date Created: 2026-04-01
-Last Updated: 2026-08-12
+Last Updated: 2026-08-20
 
 Accelerometer correction functions.
 """
@@ -54,11 +54,7 @@ def create_acc_correction(Xup, Xdown, Yup, Ydown, Zup, Zdown, approach="SVD"):
     
     if approach == "SVD":
         # Calculate bias
-        bx = 0.5 * (X[0] + X[1])
-        by = 0.5 * (X[2] + X[3])
-        bz = 0.5 * (X[4] + X[5])
-        
-        b_acc = (bx + by + bz) / 3
+        b_acc = np.mean(X, axis=0)  
         
         # Calculate matrices using SVD approach
         S_acc, T_acc = create_correction_matrices(X, Y, g)
@@ -75,11 +71,11 @@ def create_acc_correction(Xup, Xdown, Yup, Ydown, Zup, Zdown, approach="SVD"):
         X_with_ones = np.column_stack([X, np.ones(6)])
         
         # Get the calibration matrix + offsets
-        calibMat = np.linalg.inv(X_with_ones.T @ X_with_ones) @ X_with_ones.T @ Y
+        Z = np.linalg.inv(X_with_ones.T @ X_with_ones) @ X_with_ones.T @ Y
         
         # Split into M and c
-        M_acc = calibMat[:3].T
-        c_acc = calibMat[3]
+        M_acc = Z[:3].T
+        c_acc = Z[3]
         
         print("Raw data:")
         print(X)

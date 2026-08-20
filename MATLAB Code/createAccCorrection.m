@@ -1,7 +1,7 @@
 % File: createAccCorrection.m
 % Author: Liam Foulger
 % Date Created: 2026-04-01
-% Last Updated: 2026-08-12
+% Last Updated: 2026-08-20
 %
 % varargout = createAccCorrection(Xup,Xdown,Yup,Ydown,Zup,Zdown,approach)
 %
@@ -56,11 +56,7 @@ function varargout = createAccCorrection(Xup,Xdown,Yup,Ydown,Zup,Zdown,approach)
     switch approach
         case "SVD"
             % get accel bias
-            bx = 0.5 * (X(1,:)+X(2,:));
-            by = 0.5 * (X(3,:)+X(4,:));
-            bz = 0.5 * (X(5,:)+X(6,:));
-    
-            b_acc = (bx+by+bz)./3; 
+            b_acc = mean(X,1);
     
             % call function to calculate matrices using SVD approach
             [S_acc,T_acc] = createCorrectionMatrices(X,Y,Xup.g);
@@ -80,11 +76,11 @@ function varargout = createAccCorrection(Xup,Xdown,Yup,Ydown,Zup,Zdown,approach)
             X = [X ones([6 1])];
     
             % get the calibration matrix + offsets
-            calibMat = ((X'*X)^(-1)*(X'))*Y;
+            Z = ((X'*X)^(-1)*(X'))*Y;
     
             % split into M and b
-            M_acc = calibMat(1:3,:)'; % transposed here as calibMat = [M^T ; c^t]
-            c_acc = calibMat(4,:);
+            M_acc = Z(1:3,:)'; % transposed here as Z = [M^T ; c^t]
+            c_acc = Z(4,:);
     
             % Show that the correction worked
             disp("Raw data:")

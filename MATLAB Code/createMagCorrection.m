@@ -1,9 +1,9 @@
 % File: createMagCorrection.m
 % Author: Liam Foulger
 % Date Created: 2026-04-01
-% Last Updated: 2026-06-21
+% Last Updated: 2026-08-20
 %
-% [A_mag, b_mag]= createMagCorrection(mag_rotation)
+% [M_mag, b_mag]= createMagCorrection(mag_rotation)
 %
 % Create magnetometer correction matrix and vector
 %
@@ -11,9 +11,9 @@
 % - mag_rotation: IMU object with data of the IMU being rotated in 
 % every direction. More readings = better.
 % Output:
-% - Magnetometer correction parameters: A_mag, b_mag
+% - Magnetometer correction parameters: M_mag, b_mag
 
-function [A_mag, b_mag]= createMagCorrection(mag_rotation)
+function [M_mag, b_mag]= createMagCorrection(mag_rotation)
     arguments
         mag_rotation IMU
     end
@@ -53,39 +53,38 @@ function [A_mag, b_mag]= createMagCorrection(mag_rotation)
          0 0 0 0 -4 0;...
          0 0 0 0 0 -4];
     
-    TMP = (C1^-1)*(S11-S12*S22^-1*S12');
+    A = (C1^-1)*(S11-S12*S22^-1*S12');
     
     % get eigenvectors and eigenvalues
-    [tmp_eigvec,tmp_eigval] = eig(TMP);
+    [tmp_eigvec,tmp_eigval] = eig(A);
     tmp_eigvec = real(tmp_eigvec);
     tmp_eigval = diag(real(tmp_eigval));
     
     % find the only (or largest) positive eigenvalue, and the associated eigenvector
     [~, idx] = max(tmp_eigval);
-    u1 = tmp_eigvec(:,idx);
+    uA = tmp_eigvec(:,idx);
 
     % If their sum is negative, the eigenvector has the wrong sign.
-    if sum(u1(1:3)) < 0
-        u1 = -u1;
+    if sum(uA(1:3)) < 0
+        uA = -uA;
     end
     
-    u2 = (-1.*S22^-1*S12')*u1;
+    uB = (-1.*S22^-1*S12')*uA;
     
-    u = [u1' u2'];
+    u = [uA; uB];
     
-    % elipsoid fit matrix
+    % partition in Q, v, and d
     Q = [u(1) u(6) u(5);...
         u(6) u(2) u(4);...
         u(5) u(4) u(3)];
     
-    n = [u(7); u(8); u(9)];
+    v = [u(7); u(8); u(9)];
     
     d = u(10);
-                
-    % Ainv = reshape(reshape(real(sqrtm(Q)),[],1)*(1/(sqrt(abs((n'*(Q^-1*n)) - d)))),3,3);
-    A_mag = real(sqrtm(Q))*(1/(sqrt(abs((n'*(Q^-1*n)) - d))));
-    % Ainv = real(sqrtm(Q));
-    b_mag = (Q^-1*n)'*-1;
+             
+    % calculate correction matrix and bias vector
+    M_mag = real(sqrtm(Q))*(1/(sqrt(abs((v'*(Q^-1*v)) - d))));
+    b_mag = (Q^-1*v)'*-1;
 
     % show correction
     figure
@@ -93,7 +92,7 @@ function [A_mag, b_mag]= createMagCorrection(mag_rotation)
     [X,Y,Z] = sphere(100);
     surf(X,Y,Z, 'FaceAlpha', 0.35, 'FaceColor', [0.3 0.3 0.3], 'EdgeColor', 'none')
     plot3(mag_raw(:,1),mag_raw(:,2),mag_raw(:,3),"LineWidth",1,"Color","#e02f46")
-    mag_corrected = (mag_raw-b_mag)*A_mag;
+    mag_corrected = (mag_raw-b_mag)*M_mag;
     plot3(mag_corrected(:,1),mag_corrected(:,2),mag_corrected(:,3),"LineWidth",1,"Color","#0E79B2")
     xlabel("m_{x}");ylabel("m_{y}");zlabel("m_{z}")
     view(45,20)

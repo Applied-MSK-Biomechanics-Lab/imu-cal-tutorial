@@ -11,7 +11,7 @@
 % - imu: IMU object with data to be correction
 % - variable arguments: correction parameters
 %   - Option 1: Use whatever values are stored in the IMU data object
-%   - Option 2: A_mag, b_mag (correct bias, misalignment, & hard/soft iron)
+%   - Option 2: M_mag, b_mag (correct bias, misalignment, & hard/soft iron)
 % Output:
 % - imu_corrected: IMU object with magnetometer data corrected
 
@@ -26,18 +26,18 @@ function imu_corrected = correctMag(imu,varargin)
     
     % figure out which values to use
     if nargin == 1
-        if isempty(imu.A_mag) || isempty(imu.b_mag)
+        if isempty(imu.M_mag) || isempty(imu.b_mag)
             error("Missing mag correction info! Please input values.")
         end
     elseif nargin == 3
     
-        imu.A_mag = varargin{1};
+        imu.M_mag = varargin{1};
         imu.b_mag = varargin{2};
     
         % check existence & similarity of other correction values
         overwrite = [0 0];
     
-        if ~any([isempty(imu.A_mag) isequal(imu.A_mag,varargin{1})])
+        if ~any([isempty(imu.M_mag) isequal(imu.M_mag,varargin{1})])
             overwrite(1) = 1;
         end
         if ~any([isempty(imu.b_mag) isequal(imu.b_mag,varargin{2})])
@@ -45,7 +45,7 @@ function imu_corrected = correctMag(imu,varargin)
         end
     
         if sum(overwrite)
-            vals = ["A_mag","b_mag"];
+            vals = ["M_mag","b_mag"];
             warning("Overwritting following values stored in object:")
             fprintf("%s\n",vals(find(overwrite))); %#ok<FNDSB>
         end
@@ -55,7 +55,7 @@ function imu_corrected = correctMag(imu,varargin)
     end
     
     % apply correction
-    mag_corrected = (mag-imu.b_mag)*imu.A_mag;
+    mag_corrected = (mag-imu.b_mag)*imu.M_mag;
     
     imu_corrected = copy(imu);
     % reassign
