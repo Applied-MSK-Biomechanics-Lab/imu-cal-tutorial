@@ -1,7 +1,7 @@
 % File: correctAcc.m
 % Author: Liam Foulger
 % Date Created: 2026-04-01
-% Last Updated: 2026-06-21
+% Last Updated: 2026-12-07
 %
 % imu_corrected = correctAcc(imu,varargin)
 %
@@ -12,7 +12,7 @@
 % - variable arguments: correction parameters
 %   - Option 1: Use whatever values are stored in the IMU data object
 %   - Option 2: S_acc, T_acc, b_acc (from SVD approach)
-%   - Option 3: M_acc & b_acc (from least squares approach)
+%   - Option 3: M_acc & c_acc (from least squares approach)
 % Output:
 % - imu_corrected: IMU object with accelerometer data corrected
 
@@ -31,14 +31,14 @@ function imu_corrected = correctAcc(imu,varargin)
         % default = S,T, and b
         if ~isempty(imu.S_acc) && ~isempty(imu.T_acc) && ~isempty(imu.b_acc)
             acc_corrected = correctSensor(acc,imu.S_acc,imu.T_acc,imu.b_acc);
-        elseif ~isempty(imu.M_acc) && ~isempty(imu.b_acc)
-            acc_corrected = correctSensor_LS(acc,imu.M_acc,imu.b_acc);
+        elseif ~isempty(imu.M_acc) && ~isempty(imu.c_acc)
+            acc_corrected = correctSensor_LS(acc,imu.M_acc,imu.c_acc);
         else
             error("No accelerometer correction info found! Please input values.")
         end
-    elseif nargin == 3 % use inputted M and b vals
+    elseif nargin == 3 % use inputted M and c vals
         imu.M_acc = varargin{1};
-        imu.b_acc = varargin{2};
+        imu.c_acc = varargin{2};
     
         % check existence & similarity of other correction values
         overwrite = [0 0];
@@ -47,17 +47,17 @@ function imu_corrected = correctAcc(imu,varargin)
             overwrite(1) = 1;
         end
     
-        if ~any([isempty(imu.b_acc) isequal(imu.b_acc,varargin{2})])
+        if ~any([isempty(imu.c_acc) isequal(imu.c_acc,varargin{2})])
             overwrite(2) = 1;
         end
     
         if sum(overwrite)
-            vals = ["M_acc" "b_acc"];
-            warning("Overwritting following values stored in object:")
+            vals = ["M_acc" "c_acc"];
+            warning("Overwriting following values stored in object:")
             fprintf("%s\n",vals(find(overwrite))); %#ok<FNDSB>
         end
     
-        acc_corrected = correctSensor_LS(acc,imu.M_acc,imu.b_acc);
+        acc_corrected = correctSensor_LS(acc,imu.M_acc,imu.c_acc);
     
     elseif nargin == 4 % use inputted S,T, and b vals
     

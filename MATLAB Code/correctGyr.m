@@ -1,7 +1,7 @@
 % File: correctGyr.m
 % Author: Liam Foulger
 % Date Created: 2026-04-01
-% Last Updated: 2026-06-21
+% Last Updated: 2026-12-03
 %
 % imu_corrected = correctGyr(imu,varargin)
 %
@@ -31,11 +31,11 @@ function imu_corrected = correctGyr(imu,varargin)
 
         % default = S,T, and b
         if ~isempty(imu.S_gyr) && ~isempty(imu.T_gyr) && ~isempty(imu.b_gyr)
-            gyr_corrected = imu.correctSensor(gyr,imu.S_gyr,imu.T_gyr,imu.b_gyr);
+            gyr_corrected = correctSensor(gyr,imu.S_gyr,imu.T_gyr,imu.b_gyr);
         elseif ~isempty(imu.b_gyr)
             gyr_corrected = gyr - imu.b_gyr;
         else
-            error("No accelerometer correction info found! Please input values.")
+            error("No gyroscope correction info found! Please input values.")
         end
     elseif nargin == 2
         imu.b_gyr = varargin{1};
@@ -50,7 +50,7 @@ function imu_corrected = correctGyr(imu,varargin)
 
         if sum(overwrite)
             vals = "b_gyr";
-            warning("Overwritting following values stored in object:")
+            warning("Overwriting following values stored in object:")
             fprintf("%s\n",vals(find(overwrite))); %#ok<FNDSB>
         end
 
