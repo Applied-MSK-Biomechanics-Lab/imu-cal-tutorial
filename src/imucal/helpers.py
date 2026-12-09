@@ -1,8 +1,8 @@
 """
-File: helpers.py
+File: imucal/helpers.py
 Author: Liam Foulger (Python conversion)
 Date Created: 2026-04-01
-Last Updated: 2026-08-12
+Last Updated: 2026-12-03
 
 Helper functions for sensor data correction.
 """
@@ -23,29 +23,23 @@ def create_correction_matrices(X, Y, input_magnitude):
         S: 3x3 scaling matrix
         T: 3x3 misalignment/rotation matrix
     """
-    # Calculate scaling matrix using vector norm
-    sx = 2 * input_magnitude / np.sqrt((X[0, 0] - X[1, 0])**2 + 
-                                        (X[0, 1] - X[1, 1])**2 + 
-                                        (X[0, 2] - X[1, 2])**2)
-    sy = 2 * input_magnitude / np.sqrt((X[2, 0] - X[3, 0])**2 + 
-                                        (X[2, 1] - X[3, 1])**2 + 
-                                        (X[2, 2] - X[3, 2])**2)
-    sz = 2 * input_magnitude / np.sqrt((X[4, 0] - X[5, 0])**2 + 
-                                        (X[4, 1] - X[5, 1])**2 + 
-                                        (X[4, 2] - X[5, 2])**2)
-    
-    S = np.diag([sx, sy, sz])
-    
-    # Calculate rotation/transform matrix using SVD
+    X = np.asarray(X, dtype=float)
+    Y = np.asarray(Y, dtype=float)
+
+    # Calculate the optimal rotation matrix using SVD
     H = Y.T @ X
-    U, _, Vt = np.linalg.svd(H)
+    U, singular_values, Vt = np.linalg.svd(H)
     V = Vt.T
-    
+
     # Enforce proper rotation (det = +1)
     d = np.linalg.det(U @ V.T)
     D = np.diag([1, 1, d])
     T = U @ D @ V.T
-    
+
+    # Calculate the scale and shear matrix
+    sig = singular_values / (2 * input_magnitude**2)
+    S = V @ np.diag(1.0 / sig) @ D @ V.T
+
     return S, T
 
 

@@ -1,5 +1,5 @@
 """
-File: acceleration.py
+File: imucal/acceleration.py
 Author: Liam Foulger (Python conversion)
 Date Created: 2026-04-01
 Last Updated: 2026-08-20
