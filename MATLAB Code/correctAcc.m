@@ -80,7 +80,7 @@ function imu_corrected = correctAcc(imu,varargin)
     
         if sum(overwrite)
             vals = ["S_acc" "T_acc" "b_acc"];
-            warning("Overwritting following values stored in object:")
+            warning("Overwriting following values stored in object:")
             fprintf("%s\n",vals(find(overwrite))); %#ok<FNDSB>
         end
     

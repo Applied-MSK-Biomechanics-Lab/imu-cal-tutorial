@@ -76,7 +76,7 @@ function imu_corrected = correctGyr(imu,varargin)
 
         if sum(overwrite)
             vals = ["S_gyr","T_gyr","b_gyr"];
-            warning("Overwritting following values stored in object:")
+            warning("Overwriting following values stored in object:")
             fprintf("%s\n",vals(find(overwrite))); %#ok<FNDSB>
         end
     else

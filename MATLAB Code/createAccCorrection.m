@@ -10,7 +10,7 @@
 %
 % [S_acc, T_acc, b_acc] = createAccCorrection(Xup,Xdown,Yup,Ydown,Zup,Zdown,"SVD")
 % or
-% [M_acc, c_acc] = createAccCorrection_LS(Xup,Xdown,Yup,Ydown,Zup,Zdown,"LS")
+% [M_acc, c_acc] = createAccCorrection(Xup,Xdown,Yup,Ydown,Zup,Zdown,"LS")
 %
 % The inputs are IMU objects:
 % - Xup: IMU oriented so that the X-axis is pointing up
