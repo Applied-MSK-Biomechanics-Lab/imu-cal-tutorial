@@ -28,6 +28,7 @@ Foulger LH & Charlton JM. The errors lurking within: a tutorial on IMU signal co
 - `src/imucal/__init__.py`: Package exports and initialization
 - **IMUCorrection_Interactive.ipynb**: Jupyter notebook with interactive demonstrations
 - **IMUCorrection_Interactive.m**: MATLAB live script with interactive demonstrations
+- **walkingValidation.m**: MATLAB script to run validation of IMU correction protocols via short walk trial (see below for more details)
 
 ## To run in MATLAB
 
@@ -45,6 +46,26 @@ uv sync
 ```
 
 This installs the package and all dependencies defined in `pyproject.toml`. For Jupyter support, the notebook dependencies are already included.
+
+# Walking validation of IMU calibration
+
+MATLAB script (`walkingValidation.m`) that validates an IMU calibration protocol
+(6-pose accelerometer correction + gyroscope bias) against optical motion capture
+in a short walking trial. For a foot or shank IMU with a 3-marker cluster it compares
+(1) pitch from a complementary filter (raw vs corrected IMU) with cluster pitch, and
+(2) net linear acceleration (incl. gravity) with the double-differentiated cluster centroid.
+
+**Data (in `Sample Data/`):**
+- `shortWalk.txt`: columns `time`, `<sensor>1x … 3z` (markers, mm, Y-up lab frame),
+  `<sensor>_ax … _gz` (accel m/s², gyro deg/s), where `<sensor>` is `foot` or `shank`.
+
+**Run:**
+1. Open `walkingValidation.m`, set `sensor = "shank"` or `"foot"`.
+2. Run the script (F5). It produces one figure: pitch (raw vs corrected IMU vs mocap)
+   and net acceleration, with RMSE in the legends.
+
+**Conventions:** IMU frame x-forward, y-right, z-down (ZYX Euler angles). Both systems are
+levelled to zero pitch/roll over the start window, and the mocap is shifted by the estimated lag.
 
 
 
