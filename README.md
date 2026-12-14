@@ -2,7 +2,6 @@
 
 This project contains MATLAB and Python implementations of the IMU correction procedures and algorithms presented in:
 
-[citation here]
 Foulger LH & Charlton JM. The errors lurking within: a tutorial on IMU signal correction for motion capture.
 
 ## Project Structure
